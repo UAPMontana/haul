@@ -27,7 +27,17 @@ jobs:
           git add site/data/routes.json || true
           git diff --cached --quiet || (git commit -m "route cache" && git push) || true
       - uses: actions/configure-pages@v5
+      # deploy-pages lists artifacts as soon as it starts. Same-job upload+deploy
+      # races (Found 0); reruns then hit Multiple artifacts (deploy-pages#451).
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }
-      - id: deploy
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
         uses: actions/deploy-pages@v4
